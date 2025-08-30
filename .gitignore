@@ -1,0 +1,26 @@
+# Node / TypeScript / Vite
+node_modules/
+dist/
+public/dist/
+
+# Environment and local config
+.env
+.env.local
+.env.*.local
+
+# Logs and caches
+logs/
+cache/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tsbuildinfo
+

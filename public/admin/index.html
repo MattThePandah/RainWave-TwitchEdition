@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainwave Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f1419;
+            color: #e1e7f0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: #1a1f2e;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #6c8cff;
+        }
+        
+        .header h1 {
+            color: #6c8cff;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1a1f2e;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #6c8cff;
+        }
+        
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: #1a1f2e;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .panel h2 {
+            color: #6c8cff;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #2a2f3e;
+            padding-bottom: 10px;
+        }
+        
+        .now-playing {
+            background: linear-gradient(135deg, #1a1f2e, #2a2f3e);
+            border-left: 4px solid #6c8cff;
+        }
+        
+        .track-info {
+            margin-bottom: 15px;
+        }
+        
+        .track-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #e1e7f0;
+        }
+        
+        .track-artist {
+            color: #9aa4c7;
+            margin-top: 5px;
+        }
+        
+        .track-game {
+            color: #6c8cff;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .progress-bar {
+            background: #2a2f3e;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #6c8cff, #9a6cff);
+            height: 100%;
+            width: 0%;
+            transition: width 0.2s ease;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: #6c8cff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #5a7bff;
+            transform: translateY(-1px);
+        }
+        
+        .btn.danger {
+            background: #ff4757;
+        }
+        
+        .btn.danger:hover {
+            background: #ff3838;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            background: #2a2f3e;
+            border: 1px solid #3a3f4e;
+            border-radius: 5px;
+            color: #e1e7f0;
+            margin-bottom: 15px;
+        }
+        
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #3a3f4e;
+            border-radius: 5px;
+        }
+        
+        .search-result {
+            padding: 10px;
+            border-bottom: 1px solid #2a2f3e;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .search-result:hover {
+            background: #2a2f3e;
+        }
+        
+        .search-result:last-child {
+            border-bottom: none;
+        }
+        
+        .queue-item {
+            padding: 10px;
+            border-bottom: 1px solid #2a2f3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+        
+        .queue-info {
+            flex: 1;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #9aa4c7;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Rainwave Admin Panel</h1>
+            <p>Manage your music queue, search tracks, and control playback</p>
+        </div>
+        
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="trackCount">-</div>
+                <div>Total Tracks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="queueCount">-</div>
+                <div>Queue Length</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uptime">-</div>
+                <div>Uptime</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="status">●</div>
+                <div>Status</div>
+            </div>
+        </div>
+        
+        <div class="panels">
+            <div class="panel now-playing">
+                <h2>🎵 Now Playing</h2>
+                <div id="nowPlaying">
+                    <div class="loading">Loading...</div>
+                </div>
+                <div class="controls">
+                    <button class="btn" onclick="skipTrack()">Skip Track</button>
+                    <button class="btn" onclick="nextTrack()">Force Next</button>
+                    <button class="btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+                    <button class="btn" onclick="startGameVote()">Start Game Vote</button>
+                    <button class="btn danger" onclick="clearQueue()">Clear Queue</button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>🔍 Search & Add</h2>
+                <input type="text" class="search-box" id="searchBox" placeholder="Search for tracks..." />
+                <div class="search-results" id="searchResults">
+                    <div class="loading">Enter search terms above</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel" style="margin-top: 20px;">
+            <h2>📋 Queue</h2>
+            <div id="queue">
+                <div class="loading">Loading queue...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let ws = null;
+        let nowPlaying = null;
+        let isPaused = false;
+        
+        // Connect to WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'hello') {
+                    nowPlaying = data.state.nowPlaying;
+                    isPaused = data.isPaused === true || false;
+                    updateNowPlaying();
+                    updateQueue(data.state.queue || []);
+                } else if (data.type === 'now_playing') {
+                    nowPlaying = data.nowPlaying;
+                    updateNowPlaying();
+                } else if (data.type === 'playback_status') {
+                    if (typeof data.isPaused === 'boolean') {
+                        isPaused = data.isPaused;
+                        updatePauseButton();
+                    }
+                } else if (data.type === 'queue_updated' || data.type === 'queue_update') {
+                    updateQueue(data.queue || []);
+                }
+            };
+            
+            ws.onopen = () => {
+                document.getElementById('status').textContent = '●';
+                document.getElementById('status').style.color = '#2ed573';
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('status').textContent = '●';
+                document.getElementById('status').style.color = '#ff4757';
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+        
+        // Load stats
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                document.getElementById('trackCount').textContent = data.stats.totalTracks;
+                document.getElementById('uptime').textContent = formatUptime(data.uptime);
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        // Update now playing display
+        function updateNowPlaying() {
+            const container = document.getElementById('nowPlaying');
+            
+            if (!nowPlaying || !nowPlaying.track) {
+                container.innerHTML = '<div class="loading">No track playing</div>';
+                return;
+            }
+            
+            const track = nowPlaying.track;
+            const progress = calculateProgress();
+            
+            container.innerHTML = `
+                <div class="track-info">
+                    <div class="track-title">${track.title}</div>
+                    <div class="track-artist">${track.artist}</div>
+                    ${track.game ? `<div class="track-game">${track.platform || ''} - ${track.game}</div>` : ''}
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${progress}%"></div>
+                </div>
+                <div style="font-size: 12px; color: #9aa4c7;">
+                    ${formatTime(progress * track.duration / 100)} / ${formatTime(track.duration)}
+                    ${nowPlaying.requestedBy?.name ? ` • Requested by ${nowPlaying.requestedBy.name}` : ''}
+                    ${isPaused ? ' • Paused' : ''}
+                </div>
+            `;
+            updatePauseButton();
+        }
+        
+        // Update queue display
+        function updateQueue(queue) {
+            const container = document.getElementById('queue');
+            document.getElementById('queueCount').textContent = queue.length;
+            
+            if (queue.length === 0) {
+                container.innerHTML = '<div class="loading">Queue is empty</div>';
+                return;
+            }
+            
+            container.innerHTML = queue.slice(0, 10).map((item, index) => `
+                <div class="queue-item">
+                    <div class="queue-info">
+                        <div>${item.track?.title || 'Unknown'}</div>
+                        <div style="font-size: 12px; color: #9aa4c7;">
+                            ${item.track?.artist || 'Unknown'} 
+                            ${item.requestedBy?.name ? ` • ${item.requestedBy.name}` : ''}
+                        </div>
+                    </div>
+                    <button class="btn btn-sm" onclick="removeFromQueue('${item.trackId}')">Remove</button>
+                </div>
+            `).join('') + (queue.length > 10 ? `<div style="text-align: center; padding: 10px; color: #9aa4c7;">...and ${queue.length - 10} more</div>` : '');
+        }
+        
+        // Search functionality
+        let searchTimeout;
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => search(e.target.value), 300);
+        });
+        
+        async function search(query) {
+            const container = document.getElementById('searchResults');
+            
+            if (!query.trim()) {
+                container.innerHTML = '<div class="loading">Enter search terms above</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=20`);
+                const data = await response.json();
+                
+                if (data.tracks.length === 0) {
+                    container.innerHTML = '<div class="loading">No results found</div>';
+                    return;
+                }
+                
+                container.innerHTML = data.tracks.map(track => `
+                    <div class="search-result" onclick="addToQueue('${track.id}')">
+                        <div>${track.title}</div>
+                        <div style="font-size: 12px; color: #9aa4c7;">
+                            ${track.artist} ${track.game ? `• ${track.game}` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                container.innerHTML = '<div class="loading">Search failed</div>';
+            }
+        }
+        
+        // Control functions
+        async function skipTrack() {
+            try {
+                await fetch('/api/controls/skip', { method: 'POST' });
+            } catch (error) {
+                console.error('Failed to skip track:', error);
+            }
+        }
+        
+        async function nextTrack() {
+            try {
+                await fetch('/api/controls/next', { method: 'POST' });
+            } catch (error) {
+                console.error('Failed to advance track:', error);
+            }
+        }
+
+        async function togglePause() {
+            try {
+                if (isPaused) {
+                    await fetch('/api/controls/resume', { method: 'POST' });
+                    isPaused = false;
+                } else {
+                    await fetch('/api/controls/pause', { method: 'POST' });
+                    isPaused = true;
+                }
+                updatePauseButton();
+            } catch (error) {
+                console.error('Failed to toggle pause:', error);
+            }
+        }
+        
+        function updatePauseButton() {
+            const btn = document.getElementById('pauseBtn');
+            if (btn) {
+                btn.textContent = isPaused ? 'Resume' : 'Pause';
+            }
+        }
+        
+        async function clearQueue() {
+            if (confirm('Clear entire queue?')) {
+                try {
+                    await fetch('/api/queue', { method: 'DELETE' });
+                } catch (error) {
+                    console.error('Failed to clear queue:', error);
+                }
+            }
+        }
+        
+        async function startGameVote() {
+            try {
+                await fetch('/api/vote/startGame', { method: 'POST' });
+            } catch (error) {
+                console.error('Failed to start game vote:', error);
+            }
+        }
+        
+        async function addToQueue(trackId) {
+            try {
+                await fetch('/api/queue', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trackId })
+                });
+                document.getElementById('searchBox').value = '';
+                document.getElementById('searchResults').innerHTML = '<div class="loading">Track added! Enter search terms above</div>';
+            } catch (error) {
+                console.error('Failed to add track:', error);
+            }
+        }
+        
+        async function removeFromQueue(trackId) {
+            try {
+                await fetch(`/api/queue/${trackId}`, { method: 'DELETE' });
+            } catch (error) {
+                console.error('Failed to remove track:', error);
+            }
+        }
+        
+        // Helper functions
+        function calculateProgress() {
+            if (!nowPlaying || !nowPlaying.track?.duration) return 0;
+            const elapsed = isPaused && typeof nowPlaying.progressMs === 'number'
+                ? nowPlaying.progressMs
+                : Date.now() - nowPlaying.startedAt;
+            return Math.max(0, Math.min(100, (elapsed / nowPlaying.track.duration) * 100));
+        }
+        
+        function formatTime(ms) {
+            if (!ms) return '0:00';
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function formatUptime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            return `${hours}h ${minutes}m`;
+        }
+        
+        // Update progress bar every second
+        setInterval(() => {
+            if (nowPlaying) {
+                updateNowPlaying();
+            }
+        }, 1000);
+        
+        // Initialize
+        connectWebSocket();
+        loadStats();
+        
+        // Load initial queue
+        fetch('/api/queue')
+            .then(r => r.json())
+            .then(data => updateQueue(data.queue || []))
+            .catch(() => {});
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainwave Player Overlay</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+        }
+        
+        #overlay-root {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        /* Loading fallback */
+        .loading-fallback {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            background: rgba(11, 15, 28, 0.55);
+            border: 1px solid rgba(108, 140, 255, 0.35);
+            border-radius: 8px;
+            color: #9aa4c7;
+            backdrop-filter: blur(6px);
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(108, 140, 255, 0.35);
+            border-top: 2px solid #6c8cff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hide loading fallback when React loads */
+        .loading-fallback.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay-root">
+        <div class="loading-fallback">
+            <div class="loading-spinner"></div>
+            <span>Loading overlay...</span>
+        </div>
+    </div>
+    
+    <script type="module" src="/dist/overlay.js"></script>
+    <link rel="stylesheet" href="/dist/assets/overlay.olGrpqEA.css">
+    
+    <script>
+        // Hide loading fallback when React content loads
+        const observer = new MutationObserver(() => {
+            const fallback = document.querySelector('.loading-fallback');
+            const root = document.getElementById('overlay-root');
+            if (root && root.children.length > 1) {
+                if (fallback) fallback.classList.add('hidden');
+                observer.disconnect();
+            }
+        });
+        
+        observer.observe(document.getElementById('overlay-root'), { childList: true });
+        
+        // Error handling
+        window.addEventListener('error', (e) => {
+            console.error('Overlay error:', e.error);
+        });
+        
+        // Disable context menu for OBS
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Disable selection for cleaner overlay
+        document.addEventListener('selectstart', e => e.preventDefault());
+    </script>
+</body>
+</html>
