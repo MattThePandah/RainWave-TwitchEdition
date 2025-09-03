@@ -314,11 +314,11 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({ config }) => {
           )}
 
           {/* Requester Info */}
-          {nowPlaying.requestedBy?.name && (
+          {/* {nowPlaying.requestedBy?.name && (
             <div className="requester">
               Requested by {nowPlaying.requestedBy.name}
             </div>
-          )}
+          )} */}
 
           {/* Progress Bar */}
           {config.showProgress && (
@@ -344,7 +344,7 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({ config }) => {
       )}
 
       {/* Vote Winner Announcement */}
-      {config.showVote && voteResult && (
+      {/* {config.showVote && voteResult && (
         <div className="vote-winner-overlay">
           <div className="vote-winner-content">
             <div className="winner-header">
@@ -360,7 +360,7 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({ config }) => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

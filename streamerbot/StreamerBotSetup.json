@@ -1,0 +1,148 @@
+{
+  "actions": [
+    {
+      "name": "Music Voting System",
+      "enabled": true,
+      "triggers": [
+        {
+          "type": "ChatMessage",
+          "platforms": ["Twitch"],
+          "regex": "^!(vote|pick|votestatus|stopvote)",
+          "caseSensitive": false,
+          "startsWith": true
+        }
+      ],
+      "subActions": [
+        {
+          "type": "ExecuteCSharpCode",
+          "code": "// Copy contents of VotingSystem.cs here",
+          "references": ["Newtonsoft.Json"]
+        }
+      ]
+    },
+    {
+      "name": "Music Commands",
+      "enabled": true,
+      "triggers": [
+        {
+          "type": "ChatMessage", 
+          "platforms": ["Twitch"],
+          "regex": "^!(request|sr|nowplaying|np|queue|skip|search)",
+          "caseSensitive": false,
+          "startsWith": true
+        }
+      ],
+      "subActions": [
+        {
+          "type": "ExecuteCSharpCode",
+          "code": "// Copy contents of MusicCommands.cs here", 
+          "references": ["Newtonsoft.Json"]
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "command": "!vote",
+      "description": "Start a music vote or vote for tracks",
+      "usage": "!vote [search term] or !vote (for random game vote)",
+      "permission": "Everyone",
+      "examples": [
+        "!vote mario",
+        "!vote zelda",
+        "!vote"
+      ]
+    },
+    {
+      "command": "!pick",
+      "description": "Vote for an option during active vote",
+      "usage": "!pick <number>",
+      "permission": "Everyone",
+      "examples": [
+        "!pick 1",
+        "!pick 2",
+        "!pick 3"
+      ]
+    },
+    {
+      "command": "!request",
+      "description": "Request a song to be added to the queue",
+      "usage": "!request <song/game/artist name>",
+      "permission": "Everyone",
+      "aliases": ["!sr"],
+      "examples": [
+        "!request final fantasy",
+        "!sr pokemon theme",
+        "!request zelda"
+      ]
+    },
+    {
+      "command": "!nowplaying",
+      "description": "Show the currently playing track",
+      "usage": "!nowplaying",
+      "permission": "Everyone",
+      "aliases": ["!np"]
+    },
+    {
+      "command": "!queue",
+      "description": "Show the next few tracks in the queue",
+      "usage": "!queue",
+      "permission": "Everyone"
+    },
+    {
+      "command": "!search",
+      "description": "Search for available tracks",
+      "usage": "!search <query>",
+      "permission": "Everyone",
+      "examples": [
+        "!search mario",
+        "!search final fantasy"
+      ]
+    },
+    {
+      "command": "!votestatus",
+      "description": "Show current vote status and results",
+      "usage": "!votestatus", 
+      "permission": "Everyone"
+    },
+    {
+      "command": "!skip",
+      "description": "Skip the current track",
+      "usage": "!skip",
+      "permission": "Moderator"
+    },
+    {
+      "command": "!stopvote",
+      "description": "Stop the current vote early",
+      "usage": "!stopvote",
+      "permission": "Moderator"
+    }
+  ],
+  "configuration": {
+    "serverUrl": "http://localhost:5173",
+    "voteTimeout": 60,
+    "maxQueueDisplay": 5,
+    "maxSearchResults": 5,
+    "cooldownEnabled": true,
+    "moderatorOnly": {
+      "skip": true,
+      "stopvote": true
+    }
+  },
+  "installation": {
+    "steps": [
+      "1. Copy VotingSystem.cs code into a new StreamerBot C# action",
+      "2. Copy MusicCommands.cs code into another StreamerBot C# action", 
+      "3. Set up chat message triggers with the specified regex patterns",
+      "4. Add Newtonsoft.Json reference to both actions",
+      "5. Update BASE_URL if server runs on different port",
+      "6. Test with !vote and !request commands"
+    ],
+    "requirements": [
+      "StreamerBot 0.1.17+",
+      "Newtonsoft.Json NuGet package",
+      "Rainwave-TwitchEdition server running",
+      ".NET Framework 4.7.2+"
+    ]
+  }
+}
